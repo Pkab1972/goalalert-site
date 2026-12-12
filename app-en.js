@@ -4,12 +4,21 @@ function esc(s){return String(s==null?"":s).replace(/[&<>"]/g,function(c){return
 function pct(h,n){return n?Math.round(h/n*100)+"%":"—"}
 function fmtDay(d){var m=["Jan","Feb","Mar","Apr","May","Jun","Jul","Aug","Sep","Oct","Nov","Dec"];return parseInt(d.slice(8,10),10)+" "+m[parseInt(d.slice(5,7),10)-1]}
 function load(cb){fetch("results.json?t="+Date.now()).then(function(r){return r.json()}).then(cb).catch(function(){cb(null)})}
+function rows(items){
+  var o="";
+  items.forEach(function(x){
+    o+="<tr><td>"+esc(x.m)+"</td><td>"+esc(x.s)+"</td><td>"+(x.p?x.p.toFixed(2):"—")+"</td><td>"+(x.h?"<span class='won'>✅ Won</span>":"<span class='lost'>❌ Lost</span>")+" <span class='note'>"+esc(x.f)+"</span></td></tr>"});
+  return o;
+}
+function part(title,items){
+  if(!items.length)return "";
+  var h=0;items.forEach(function(x){h+=x.h});
+  return "<h4 class='part'>"+title+" <span class='note'>"+h+" of "+items.length+" won · "+pct(h,items.length)+"</span></h4><div class='tbl'><table><tr><th>Match</th><th>Signal</th><th>Price</th><th>Result</th></tr>"+rows(items)+"</table></div>";
+}
 function dayTable(day){
   var h=0;day.items.forEach(function(x){h+=x.h});
-  var o="<div class='daybox'><div class='dayhead'><h3>"+fmtDay(day.day)+"</h3><span class='daysum'>"+h+" of "+day.items.length+" won · "+pct(h,day.items.length)+"</span></div><div class='tbl'><table><tr><th>Match</th><th>Signal</th><th>Price</th><th>Result</th></tr>";
-  day.items.forEach(function(x){
-    o+="<tr><td>"+esc(x.m)+"</td><td>"+esc(x.s)+"</td><td>"+(x.p?x.p.toFixed(2):"—")+"</td><td>"+(x.h?"<span class='won'>✅ Won</span>":"<span class='lost'>❌ Lost</span>")+" <span class='note'>"+esc(x.f)+"</span></td></tr>"});
-  return o+"</table></div></div>";
+  var pre=day.items.filter(function(x){return !x.lv}),live=day.items.filter(function(x){return x.lv});
+  return "<div class='daybox'><div class='dayhead'><h3>"+fmtDay(day.day)+"</h3><span class='daysum'>"+h+" of "+day.items.length+" won · "+pct(h,day.items.length)+"</span></div>"+part("Pre-game signals",pre)+part("Live signals",live)+"</div>";
 }
 function typeTable(types){
   if(!types||!types.length)return "<p class='note'>The first results appear here after the first matches finish.</p>";
