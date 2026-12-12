@@ -18,7 +18,7 @@ if(h)load(function(d){
     return "<div class='col' title='"+dd+": "+x.hits+" από "+x.n+" ("+Math.round(hp)+"%)'><div class='stack' style='height:"+H+"px'><i class='m' style='height:"+(100-hp)+"%'></i><i class='h' style='height:"+hp+"%'></i></div><span>"+x.day.slice(8,10)+"</span></div>"}).join("");
   function mini(l,a){return "<div class='mini'>"+l+"<b>"+(a[1]?pct(a):"—")+"</b>"+(a[1]?a[0]+" από "+a[1]:"δεν υπάρχουν ακόμα δεδομένα")+"</div>"}
   h.innerHTML="<div class='proof'><div class='proof-top'><div><div class='bignum'>"+pct(d.live_total)+"</div><div class='cap'>βγήκαν από τα τελευταία "+d.live_total[1]+" live σήματα</div></div>"+
-   ((v.star&&v.star[1])||(v.mid&&v.mid[1])?"<div class='minis'>"+mini("⭐ Πιο σίγουρο",v.star||[0,0])+mini("🟡 Μέτριο",v.mid||[0,0])+"</div>":"")+"</div>"+
+   ""+"</div>"+
    "<div class='days'>"+cols+"</div>"+
    "<div class='legend'><span><b style='background:var(--pitch)'></b>βγήκαν</span><span><b style='background:var(--miss)'></b>δεν βγήκαν</span><span>Αριθμός ημέρας του μήνα, τελευταίες "+days.length+" μέρες. Ενημερώθηκε "+esc(d.updated)+"</span></div></div>";
 });
