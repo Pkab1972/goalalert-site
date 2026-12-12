@@ -29,8 +29,6 @@ if(f)load(function(d){
   var o="<p class='note'>Ενημερώθηκε: "+esc(d.updated)+" · βάσει των τελευταίων "+d.live_total[1]+" live σημάτων με γνωστό αποτέλεσμα</p>";
   o+="<h2>Live σήματα</h2><div class='tbl'><table><tr><th>Κατηγορία</th><th>Βγήκαν</th><th>%</th><th></th></tr>";
   o+=row("Όλα τα live σήματα",d.live_total);
-  var v=d.live_by_verdict||{};
-  o+=row("⭐ Πιο σίγουρο",v.star||[0,0])+row("🟡 Μέτριο",v.mid||[0,0])+row("⛔ Μην παίξεις (μετράται)",v.stop||[0,0]);
   o+="</table></div>";
   o+="<h3>Ανά στρατηγική</h3><div class='tbl'><table><tr><th>Στρατηγική</th><th>Βγήκαν</th><th>%</th><th></th></tr>";
   (d.live_by_strategy||[]).forEach(function(s){o+=row(s.name,[s.hits,s.n])});
