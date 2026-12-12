@@ -75,3 +75,5 @@ footer{padding:30px 0 70px;color:var(--mute);font-size:14px}
 .daybox{margin:18px 0 26px}.dayhead{display:flex;justify-content:space-between;align-items:baseline;gap:12px;flex-wrap:wrap}.dayhead h3{margin:0}.daysum{color:var(--mute);font-size:15px}.won{color:var(--pitchd);font-weight:600}.lost{color:var(--miss);font-weight:600}.steps{counter-reset:s;padding:0;list-style:none}.steps li{display:flex;gap:14px;margin:0 0 14px}.steps li:before{counter-increment:s;content:counter(s);flex:none;width:30px;height:30px;border-radius:50%;background:var(--navy);color:#fff;font-weight:700;display:flex;align-items:center;justify-content:center;font-size:15px}
 h4.part{font-size:15px;margin:14px 0 6px}
 h4.part .note{font-weight:400;margin-left:6px}
+
+nav .logo{height:30px;width:30px;vertical-align:middle;margin-right:8px;border-radius:50%}

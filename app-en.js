@@ -55,4 +55,10 @@ var c1=$("be-odds");
 if(c1){function be(){var o=parseFloat(c1.value.replace(",","."));var r=$("be-out");if(!(o>1)){r.innerHTML="Enter a price above 1.";return}
   var p=100/o;r.innerHTML="At price <b>"+o+"</b> you need to win <span class='big'>"+p.toFixed(1)+"%</span> of your bets just to break even.<br><span class='note'>Below that, you lose over time, however high the hit rate looks.</span>"}
   c1.addEventListener("input",be);be()}
+var s1=$("st-p");
+if(s1){function st(){var p=parseFloat(s1.value.replace(",","."))/100,n=parseInt($("st-n").value,10),r=$("st-out");if(!(p>0&&p<=1&&n>0)){r.innerHTML="Enter a rate (1-100) and a number of bets.";return}
+  var q=Math.pow(p,n)*100;r.innerHTML="Chance that <b>all "+n+"</b> come in, in a row: <span class='big'>"+(q<0.1?q.toFixed(3):q.toFixed(1))+"%</span><br><span class='note'>The more in a row, the more likely you lose somewhere. That is why there is no “sure thing”.</span>"}
+  s1.addEventListener("input",st);$("st-n").addEventListener("input",st);st()}
+var tb=$("be-table");
+if(tb){var h="<table><tr><th>Price</th><th>Rate needed to break even</th></tr>";[1.03,1.05,1.07,1.10,1.15,1.20,1.30,1.50,1.80,2.00,2.50,3.00].forEach(function(o){h+="<tr><td>"+o.toFixed(2)+"</td><td>"+(100/o).toFixed(1)+"%</td></tr>"});tb.innerHTML=h+"</table>"}
 })();
