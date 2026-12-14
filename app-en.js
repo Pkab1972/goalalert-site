@@ -27,6 +27,15 @@ function typeTable(types){
     o+="<tr><td>"+esc(t.name)+(t.n<30?" <span class='note'>(few signals so far)</span>":"")+"</td><td>"+t.hits+" / "+t.n+"</td><td><b>"+pct(t.hits,t.n)+"</b></td><td style='width:26%'><div class='bar'><i style='width:"+p+"%'></i></div></td></tr>"});
   return o+"</table></div>";
 }
+function winsChart(sd){
+  if(!sd||!sd.length)return "";
+  var days=sd.slice(0,14).slice().reverse().map(function(d){var h=0;d.items.forEach(function(x){h+=x.h});return{day:d.day,h:h,n:d.items.length}}),mx=1;
+  days.forEach(function(x){if(x.n>mx)mx=x.n});
+  var cols=days.map(function(x){var H=Math.max(14,Math.round(x.n/mx*118)),hp=x.n?x.h/x.n*100:0;
+    return "<div class='col' title='"+x.day+": "+x.h+" won of "+x.n+"'><b style='font-size:11px;margin-bottom:3px'>"+x.h+"/"+x.n+"</b><div class='stack' style='height:"+H+"px'><i class='m' style='height:"+(100-hp)+"%'></i><i class='h' style='height:"+hp+"%'></i></div><span>"+x.day.slice(8,10)+"</span></div>"}).join("");
+  var T=0,W=0;days.forEach(function(x){T+=x.n;W+=x.h});
+  return "<div class='proof'><div class='days'>"+cols+"</div><p class='note' style='margin:8px 0 0'>Green = won, red = lost. Last "+days.length+" days: "+W+" won, "+(T-W)+" lost, out of "+T+" signals. Counts, not percentages.</p></div>";
+}
 // home: proof block
 var hs=$("live-summary");
 if(hs)load(function(d){
@@ -48,7 +57,8 @@ if(ty)load(function(d){ty.innerHTML=typeTable(d&&d.signal_types)});
 var fs=$("signals-full");
 if(fs)load(function(d){
   var sd=(d&&d.signal_days)||[];
-  fs.innerHTML=sd.length?sd.map(dayTable).join(""):"<p class='note'>The daily signal list starts today. Come back tomorrow morning for the first results.</p>";
+  var wc=$("wins-chart");if(wc)wc.innerHTML=winsChart(sd);
+  fs.innerHTML=sd.length?sd.slice(0,3).map(dayTable).join("")+(sd.length>3?"<p class='note'>Older days are in the PDF history above.</p>":""):"<p class='note'>The daily signal list starts today. Come back tomorrow morning for the first results.</p>";
 });
 // calculator
 var c1=$("be-odds");
