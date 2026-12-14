@@ -22,24 +22,34 @@ if(h)load(function(d){
    "<div class='days'>"+cols+"</div>"+
    "<div class='legend'><span><b style='background:var(--pitch)'></b>βγήκαν</span><span><b style='background:var(--miss)'></b>δεν βγήκαν</span><span>Αριθμός ημέρας του μήνα, τελευταίες "+days.length+" μέρες. Ενημερώθηκε "+esc(d.updated)+"</span></div></div>";
 });
-// full results page
+// full results page - 14/12 (user: only what we really play/send): the real signals of the channel, per type and per day
 var f=document.getElementById("live-full");
 if(f)load(function(d){
   if(!d||d.error){f.innerHTML="<p class='note'>Δεν μπορώ να φορτώσω τα αποτελέσματα αυτή τη στιγμή. Δοκίμασε ξανά σε λίγο.</p>";return}
-  var o="<p class='note'>Ενημερώθηκε: "+esc(d.updated)+" · βάσει των τελευταίων "+d.live_total[1]+" live σημάτων με γνωστό αποτέλεσμα</p>";
-  o+="<h2>Live σήματα</h2><div class='tbl'><table><tr><th>Κατηγορία</th><th>Βγήκαν</th><th>%</th><th></th></tr>";
-  o+=row("Όλα τα live σήματα",d.live_total);
-  o+="</table></div>";
-  o+="<h3>Ανά στρατηγική</h3><div class='tbl'><table><tr><th>Στρατηγική</th><th>Βγήκαν</th><th>%</th><th></th></tr>";
-  (d.live_by_strategy||[]).forEach(function(s){o+=row(s.name,[s.hits,s.n])});
-  o+="</table></div>";
-  var pt=d.pre_total||{},ks=Object.keys(pt);
-  o+="<h2 style='margin-top:26px'>Λίστες pre-game</h2>";
-  if(ks.length){o+="<div class='tbl'><table><tr><th>Λίστα</th><th>Βγήκαν</th><th>%</th><th></th></tr>";ks.forEach(function(k){o+=row(k.replace("Pre-game: ",""),pt[k])});o+="</table></div>"}
-  else o+="<p class='note'>Η καταγραφή των pre-game λιστών ξεκίνησε στις 14/11. Τα νούμερα εμφανίζονται μόλις κλείσει η πρώτη μέρα.</p>";
-  o+="<h2 style='margin-top:26px'>Ανά μέρα (live)</h2><div class='tbl'><table><tr><th>Μέρα</th><th>Βγήκαν</th><th>%</th><th></th></tr>";
-  (d.live_by_day||[]).slice().reverse().forEach(function(x){o+=row(x.day,[x.hits,x.n])});
-  o+="</table></div><p class='note'>"+esc(d.note||"")+"</p>";
+  var mo=["Ιαν","Φεβ","Μαρ","Απρ","Μαΐ","Ιουν","Ιουλ","Αυγ","Σεπ","Οκτ","Νοε","Δεκ"];
+  function fmtDay(x){return parseInt(x.slice(8,10),10)+" "+mo[parseInt(x.slice(5,7),10)-1]}
+  function P(h,n){return n?Math.round(h/n*100)+"%":"—"}
+  function part(title,items){
+    if(!items.length)return "";
+    var h=0;items.forEach(function(x){h+=x.h});
+    var o="<h4 class='part'>"+title+" <span class='note'>"+h+" από "+items.length+" βγήκαν · "+P(h,items.length)+"</span></h4><div class='tbl'><table><tr><th>Ματς</th><th>Σήμα</th><th>Απόδοση</th><th>Αποτέλεσμα</th></tr>";
+    items.forEach(function(x){o+="<tr><td>"+esc(x.m)+"</td><td>"+esc(x.s)+"</td><td>"+(x.p?x.p.toFixed(2):"—")+"</td><td>"+(x.h?"<span class='won'>✅ Βγήκε</span>":"<span class='lost'>❌ Δεν βγήκε</span>")+" <span class='note'>"+esc(x.f)+"</span></td></tr>"});
+    return o+"</table></div>";
+  }
+  var o="<p class='note'>Ενημερώθηκε: "+esc(d.updated)+" · μόνο τα σήματα που στάλθηκαν πραγματικά στο κανάλι, με το αποτέλεσμά τους</p>";
+  var ty=d.signal_types||[];
+  o+="<h2>Ποσοστό ανά σήμα</h2>";
+  if(ty.length){o+="<div class='tbl'><table><tr><th>Σήμα</th><th>Βγήκαν</th><th>%</th><th></th></tr>";
+    ty.forEach(function(t){var p=t.n?t.hits/t.n*100:0;o+="<tr><td>"+esc(t.name)+(t.n<30?" <span class='note'>(λίγα ακόμα)</span>":"")+"</td><td>"+t.hits+" / "+t.n+"</td><td><b>"+P(t.hits,t.n)+"</b></td><td style='width:26%'><div class='bar'><i style='width:"+p+"%'></i></div></td></tr>"});
+    o+="</table></div>"}
+  else o+="<p class='note'>Τα πρώτα αποτελέσματα εμφανίζονται μόλις τελειώσουν τα πρώτα ματς.</p>";
+  o+="<h2 style='margin-top:26px'>Ανά μέρα</h2>";
+  var sd=d.signal_days||[];
+  if(sd.length){sd.forEach(function(day){var h=0;day.items.forEach(function(x){h+=x.h});
+    var pre=day.items.filter(function(x){return !x.lv}),live=day.items.filter(function(x){return x.lv});
+    o+="<div class='daybox'><div class='dayhead'><h3>"+fmtDay(day.day)+"</h3><span class='daysum'>"+h+" από "+day.items.length+" βγήκαν · "+P(h,day.items.length)+"</span></div>"+part("Σήματα pre-game",pre)+part("Σήματα live",live)+"</div>"})}
+  else o+="<p class='note'>Η καθημερινή λίστα ξεκινά σήμερα. Ξαναμπές αύριο το πρωί.</p>";
+  o+="<p class='note'>"+esc(d.note||"")+"</p>";
   f.innerHTML=o;
 });
 // calculators
